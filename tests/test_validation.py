@@ -43,7 +43,7 @@ def test_bad_usernames(u):
 
 
 def test_good_usernames():
-    assert validate_username("zeke_6973") == "zeke_6973" and validate_username("@a.b") == "a.b"
+    assert validate_username("user_0") == "user_0" and validate_username("@a.b") == "a.b"
 
 
 def test_provider_validates_before_any_browser(monkeypatch):

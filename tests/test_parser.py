@@ -2,7 +2,7 @@ import json
 
 from threadsnap.providers.public_web.parser import decode_script, is_post_shape, parse_scripts
 
-T = "zeke_6973"
+T = "user_0"
 
 
 def test_profile_posts_and_self_threads(parsed):

@@ -56,7 +56,7 @@ content-hashed), `checkpoints/` (resume points per account and kind). Writes are
 
 ```bash
 uv sync && uv run pytest          # offline tests (fixtures)
-uv run pytest -m live             # hits threads.com with a real browser
+THREADSNAP_LIVE_USER=some_public_account uv run pytest -m live   # hits threads.com with a real browser
 ```
 
 ## License

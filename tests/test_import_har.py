@@ -19,7 +19,7 @@ def make_har(fx, tmp_path):
                      "cookies": [{"name": "sessionid", "value": SECRET}]},
          "response": {"status": 200, "headers": [{"name": "Set-Cookie", "value": SECRET}],
                       "content": {"mimeType": "application/json", "text": reps["scripts"][0]}}},
-        {"request": {"method": "GET", "url": "https://www.threads.com/@zeke_6973", "headers": [{"name": "Cookie", "value": SECRET}]},
+        {"request": {"method": "GET", "url": "https://www.threads.com/@user_0", "headers": [{"name": "Cookie", "value": SECRET}]},
          "response": {"status": 200, "content": {"mimeType": "text/html", "text": html}}},
         {"request": {"method": "GET", "url": "https://static.example.invalid/app.js"},
          "response": {"status": 200, "content": {"mimeType": "text/javascript", "text": "var a=1"}}},
@@ -37,17 +37,17 @@ def test_har_import_extracts_posts_and_contexts(fx, tmp_path):
     har = make_har(fx, tmp_path)
     b = load_bundle(har)
     assert b.entries_seen == 4 and b.entries_used == 3
-    prov = ImportProvider(har, "zeke_6973")
+    prov = ImportProvider(har, "user_0")
     assert prov.name == "import_har"
     assert len(prov.result.posts) >= 8  # profile html + replies graphql body
-    assert len(prov.get_user_authored_replies("zeke_6973").items) >= 4
+    assert len(prov.get_user_authored_replies("user_0").items) >= 4
     assert all(p.source.provider == "import_har" for p in prov.result.posts)
 
 
 def test_cli_import_never_stores_secrets(fx, tmp_path, capsys):
     har = make_har(fx, tmp_path)
     data = tmp_path / "data"
-    rc = main(["import", str(har), "--source-username", "zeke_6973", "--data-dir", str(data)])
+    rc = main(["import", str(har), "--source-username", "user_0", "--data-dir", str(data)])
     out = capsys.readouterr().out
     assert rc == 0 and SECRET not in out
     rep = json.loads(out)
@@ -60,7 +60,7 @@ def test_cli_import_never_stores_secrets(fx, tmp_path, capsys):
             assert SECRET.encode() not in raw, f
             assert b"sessionid" not in raw and b"Cookie" not in raw, f
     # idempotent second import
-    main(["import", str(har), "--source-username", "zeke_6973", "--data-dir", str(data)])
+    main(["import", str(har), "--source-username", "user_0", "--data-dir", str(data)])
     rep2 = json.loads(capsys.readouterr().out)
     assert rep2["posts"]["new"] == 0 and rep2["reply_contexts"]["new"] == 0
 
@@ -68,5 +68,5 @@ def test_cli_import_never_stores_secrets(fx, tmp_path, capsys):
 def test_plain_json_import(fx, tmp_path):
     p = tmp_path / "x.json"
     p.write_text(fx("profile_replies")["scripts"][0])
-    prov = ImportProvider(p, "zeke_6973")
+    prov = ImportProvider(p, "user_0")
     assert len(prov.result.reply_contexts) == 4

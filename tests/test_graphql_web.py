@@ -60,9 +60,9 @@ def test_graphql_replies_fixture_yields_paired_contexts():
     assert len(res.reply_contexts) == 4
     assert res.page_info == {"end_cursor": "CURSOR_PLACEHOLDER", "has_next_page": True}
     for c in res.reply_contexts:
-        assert c.reply.author.username == "zeke_6973" and c.reply.type == "reply"
+        assert c.reply.author.username == "user_0" and c.reply.type == "reply"
         assert c.parent is not None and c.reply.relations.parent_post_id == c.parent.id
-        assert c.parent.author.username != "zeke_6973"
+        assert c.parent.author.username != "user_0"
     # a reply that also quotes another post is still a reply (it used to be dropped as "quote")
     quoting = [c for c in res.reply_contexts if c.reply.relations.quoted_post_id]
     assert len(quoting) == 1
@@ -112,7 +112,7 @@ def test_missing_page_info_is_drift_not_end(monkeypatch):
     strip(payload)
     monkeypatch.setattr(prov, "_graphql", lambda name, variables: (200, payload))
     with pytest.raises(SchemaDriftError):
-        prov.get_user_authored_replies("zeke_6973")
+        prov.get_user_authored_replies("user_0")
 
 
 def test_public_web_never_hands_out_a_cursor():

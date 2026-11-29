@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = sorted((ROOT / "tests" / "fixtures").glob("*.json"))
-TARGET = "zeke_6973"
+TARGET = "user_0"  # the collected account, anonymized like everyone else
 
 
 def test_fixtures_exist():
@@ -18,7 +18,7 @@ def test_only_target_and_aliases_appear_as_usernames():
         names = set(re.findall(r'\\*"username\\*":\s*\\*"([^"\\]+)', text))
         assert names, f
         assert all(n == TARGET or re.fullmatch(r"user_\d+", n) for n in names), (f.name, names)
-        stray = re.findall(r"@(?!user_\d|zeke_6973)([A-Za-z0-9._]{3,})", re.sub(r"https://[^\s\"\\]+", "", text))
+        stray = re.findall(r"@(?!user_\d)([A-Za-z0-9._]{3,})", re.sub(r"https://[^\s\"\\]+", "", text))
         assert not stray, (f.name, stray)
         assert "cdninstagram" not in text and "fbcdn" not in text
         assert "logging_info_token" not in text and "organic_tracking_token" not in text
